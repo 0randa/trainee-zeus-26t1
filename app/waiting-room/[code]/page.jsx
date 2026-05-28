@@ -94,6 +94,7 @@ export default function WaitingRoom() {
   // changing it PATCHes the settings endpoint and the Realtime update
   // flows back here, so all hosts/clients see the same value.
   const timing = timingFromSeconds(room?.phase_duration_seconds);
+  const promptsEnabled = room?.prompts_enabled !== false; // undefined while loading → treat as default (true)
   // Bots and spectators are still cosmetic — the backend doesn't support
   // either, so these stay local-only until those features land.
   const [bots, setBots] = useState(true);
@@ -101,6 +102,7 @@ export default function WaitingRoom() {
 
   const [kickingId, setKickingId] = useState(null);
   const [savingTiming, setSavingTiming] = useState(false);
+  const [savingMode, setSavingMode] = useState(false);
 
   const handleTimingChange = async (value) => {
     if (!me?.isHost || !code) return;
@@ -121,6 +123,28 @@ export default function WaitingRoom() {
       console.error("[lobby] timing update failed:", err);
     } finally {
       setSavingTiming(false);
+    }
+  };
+
+  const handleModeChange = async (nextEnabled) => {
+    if (!me?.isHost || !code) return;
+    if (nextEnabled === promptsEnabled) return;
+    setSavingMode(true);
+    try {
+      const res = await fetch(`/api/rooms/${code}/settings`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ promptsEnabled: nextEnabled }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(`Mode update failed: ${err.error?.message ?? res.status}`);
+      }
+      // Realtime fans the rooms-row update; the cards re-derive.
+    } catch (err) {
+      console.error("[lobby] mode update failed:", err);
+    } finally {
+      setSavingMode(false);
     }
   };
 
@@ -341,6 +365,36 @@ export default function WaitingRoom() {
                 Game settings
               </h3>
               <GlassPanel className={styles.settings}>
+                <div className={styles.setting}>
+                  <div className={styles.settingLabel}>Game mode</div>
+                  <div className={styles.modeBanner}>
+                    <button
+                      type="button"
+                      className={`${styles.modeCard} ${promptsEnabled ? styles.modeCardSelected : ""}`}
+                      onClick={() => handleModeChange(true)}
+                      disabled={savingMode}
+                      aria-pressed={promptsEnabled}
+                    >
+                      <span className={styles.modeCardTitle}>With prompts</span>
+                      <span className={styles.modeCardSub}>
+                        Each chain starts from a random coding prompt.
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`${styles.modeCard} ${!promptsEnabled ? styles.modeCardSelected : ""}`}
+                      onClick={() => handleModeChange(false)}
+                      disabled={savingMode}
+                      aria-pressed={!promptsEnabled}
+                    >
+                      <span className={styles.modeCardTitle}>No prompt — free write</span>
+                      <span className={styles.modeCardSub}>
+                        Players write any function they want. Chains start from their code.
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
                 <div className={styles.setting}>
                   <div className={styles.settingLabel}>Round timing</div>
                   <div className={styles.radioRow}>
