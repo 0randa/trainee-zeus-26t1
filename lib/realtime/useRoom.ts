@@ -14,6 +14,7 @@ export type RoomRow = {
   round_count: number;
   phase_started_at: string | null;
   phase_duration_seconds: number;
+  prompts_enabled: boolean;
 };
 export type PlayerRow = {
   id: string;
