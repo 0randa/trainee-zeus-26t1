@@ -277,12 +277,25 @@ export default function EditorPage() {
         <div className={styles.write}>
           <div className={styles.seedBar}>
             <div className={styles.seedLeft}>
-              <span className={styles.seedTag}>YOU&apos;RE THE SEED</span>
-              <h3 className={styles.seedTitle}>{promptText}</h3>
-              <p className={styles.seedSub}>
-                Write a function that matches the prompt above. The next player will
-                see <b>only your code</b> — make it readable.
-              </p>
+              {room?.prompts_enabled === false ? (
+                <>
+                  <span className={styles.seedTag}>FREE WRITE</span>
+                  <h3 className={styles.seedTitle}>Write any function you want.</h3>
+                  <p className={styles.seedSub}>
+                    Your code seeds this chain. The next player will see{" "}
+                    <b>only your code</b> — make it readable.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <span className={styles.seedTag}>YOU&apos;RE THE SEED</span>
+                  <h3 className={styles.seedTitle}>{promptText}</h3>
+                  <p className={styles.seedSub}>
+                    Write a function that matches the prompt above. The next player will
+                    see <b>only your code</b> — make it readable.
+                  </p>
+                </>
+              )}
               <div className={styles.seedTips}>
                 <span className={styles.seedTip}>✦ Keep it under ~20 lines</span>
                 <span className={styles.seedTip}>✦ Variable names matter</span>
