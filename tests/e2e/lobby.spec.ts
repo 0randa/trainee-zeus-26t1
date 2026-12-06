@@ -18,6 +18,7 @@ const room: RoomRow = {
 };
 
 async function fixture(page: Page, viewer: PlayerRow, roster: PlayerRow[]) {
+  const snapshot = { ...room };
   // Only test the HTTP snapshot. The database-backed game tests exercise live updates.
   await page.routeWebSocket(/\/realtime\/v1\/websocket/, () => {});
   await page.route('**/api/me', route => route.fulfill({ status: 401, json: { error: 'no session' } }));
@@ -35,15 +36,27 @@ async function fixture(page: Page, viewer: PlayerRow, roster: PlayerRow[]) {
     // GET .maybeSingle() requests JSON row arrays, then unwraps zero/one row in the client.
     let rows: unknown[] = [];
     if (pathname.endsWith('/rooms') && q.get('code') === `eq.${code}` && q.get('select') === 'id') rows = [{ id: roomId }];
-    if (pathname.endsWith('/rooms') && q.get('id') === `eq.${roomId}`) rows = [room];
+    if (pathname.endsWith('/rooms') && q.get('id') === `eq.${roomId}`) rows = [snapshot];
     if (pathname.endsWith('/players') && q.get('room_id') === `eq.${roomId}`) rows = roster;
     return route.fulfill({ json: rows });
   });
+  return snapshot;
 }
+
+test('the home wizard offers create and join without advertising matchmaking', async ({ page }) => {
+  await page.route('**/api/me', route => route.fulfill({ status: 401, json: { error: 'no session' } }));
+  await page.goto('/');
+  await page.getByRole('textbox', { name: 'Your nickname' }).fill('Alice');
+  await expect(page.getByText(/public lobby/i)).toHaveCount(0);
+  await page.getByRole('button', { name: /Continue/ }).click();
+  await expect(page.getByRole('button', { name: /Create room/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Join with code/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Quick play/i })).toHaveCount(0);
+});
 
 test('host sees the roster, real settings and a two-player Start threshold', async ({ page }) => {
   const roster = [alice];
-  await fixture(page, alice, roster);
+  const snapshot = await fixture(page, alice, roster);
   await joinWizard(page, 'Alice', { create: true });
 
   const hostRow = page.getByRole('listitem').filter({ hasText: 'Alice' });
@@ -56,7 +69,12 @@ test('host sees the roster, real settings and a two-player Start threshold', asy
   await expect(page.getByText(/AI judge|Languages/i)).toHaveCount(0);
 
   const settings = `**/api/rooms/${code}/settings`;
-  await page.route(settings, route => route.fulfill({ status: 204 }));
+  await page.route(settings, route => {
+    const changes = route.request().postDataJSON();
+    snapshot.prompts_enabled = changes.promptsEnabled ?? snapshot.prompts_enabled;
+    snapshot.phase_duration_seconds = changes.phaseDurationSeconds ?? snapshot.phase_duration_seconds;
+    return route.fulfill({ json: { promptsEnabled: snapshot.prompts_enabled, phaseDurationSeconds: snapshot.phase_duration_seconds } });
+  });
   for (const [control, body] of [
     [page.getByRole('button', { name: /With prompts/ }), { promptsEnabled: true }],
     [page.getByText('90s · sprint', { exact: true }), { phaseDurationSeconds: 90 }],
@@ -70,6 +88,8 @@ test('host sees the roster, real settings and a two-player Start threshold', asy
   await page.reload();
   await expect(page.getByRole('listitem').filter({ hasText: 'Bob' }).getByRole('button', { name: 'Kick' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Start game/ })).toBeEnabled();
+  await expect(page.getByRole('button', { name: /With prompts/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('radio', { name: /sprint/ })).toBeChecked();
 });
 
 test('a guest joins by code and sees the roster without host controls', async ({ page }) => {

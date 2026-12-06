@@ -106,7 +106,8 @@ PostgreSQL on Supabase. 25 migrations live, applied in order (see the root [`REA
 ## Tests
 
 - **Unit (Vitest)** — `lib/**/__tests__/*.test.ts` cover the lib surface (auth, codes, errors, prompts, rooms, round, seating, channels, supabase clients). Run with `npm test`.
-- **E2E (Playwright)** — `tests/e2e/full-chain.spec.ts` is a 3-player smoke test that walks a complete game from create → join → write → describe → reimplement → reveal. Run with `npm run test:e2e` (after `npm run test:e2e:install` once).
+- **Home and lobby (mocked Playwright)** — the [browser checks](../tests/e2e/lobby.spec.ts) exercise create/join, the roster, host settings and guest controls. They intercept room reads and commands; they do not test cookies, database writes or Realtime. With the Playwright browser installed (`npm run test:e2e:install`) and port 3000 free, run `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=fixture-key npm run test:e2e -- lobby.spec.ts`. No Supabase instance is needed for this fixture.
+- **Multiplayer (live Playwright)** — the [three-player smoke](../tests/e2e/full-chain.spec.ts) is intended to finish a game from create/join through reveal. Run `npm run test:e2e -- full-chain.spec.ts` against a configured development Supabase project.
 
 ---
 
