@@ -15,17 +15,9 @@ A round runs in four phases:
 
 The fun lives in how the meaning warps between code and prose. A clean function with a misleading variable name will produce a wildly wrong reconstruction; a strong description can survive a sloppy intermediate.
 
-## Stretch goals
+## Product priorities
 
-The shipping v1 covers the chain and the reveal. Beyond that:
-
-- **AI-judge semantic scoring** (previously built and then removed — see `sql/017_drop_scoring_and_elo.sql` for the deprecation reason). A future version could reintroduce a Gemini- or Claude-backed semantic similarity score so the reveal screen surfaces a number, not just a side-by-side diff.
-- **Live code execution** through the Judge0 API, so a scoring layer could also run both functions against test inputs and use behavioural equivalence as a signal.
-- **Spectator mode** where non-players can watch a round live.
-- **ELO** per player so the chain has stakes across sessions (`sql/003_scoring_and_elo.sql` set up the tables; `sql/017` dropped them).
-- **Cross-language chains**, currently constrained to Python by `sql/021_python_only.sql`.
-- **Replay**, so after the reveal the whole chain can be stepped through animation-style.
-- **Server-side draft persistence** so an in-progress submission survives moving to a different device. The current draft autosave is `localStorage` only (see `lib/storage/drafts.js`).
+A reveal is worth sharing when players can follow who contributed each turn. Preserve that history when someone leaves, advance a round once when people submit together, and let a returning player rejoin the right phase. The migration plan explains the alternatives and how to test each choice. [Decisions and delivery order](superpowers/plans/2026-12-06-rust-backend-vite.md)
 
 ## Tech stack
 

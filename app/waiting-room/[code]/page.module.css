@@ -201,22 +201,6 @@
   color: var(--text-muted);
 }
 
-.settingNote {
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--text-muted);
-  padding: 6px 10px;
-  background: rgba(255, 255, 255, 0.4);
-  border: 1px dashed rgba(0, 0, 0, 0.1);
-  border-radius: 6px;
-  margin: 0;
-}
-
-:global([data-theme="dark"]) .settingNote {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.1);
-}
-
 .radioRow {
   display: flex;
   gap: 16px;

@@ -745,8 +745,8 @@ Implementation: `app/layout.jsx` renders `<ThemeProvider>` → `<Bliss>` (wallpa
 │  │ [AM] Amrita     [ Kick ] │  │   ⦿ 3min classic │
 │  │ [LK] Lukas      [ Kick ] │  │   ◯ 5min relaxed │
 │  │ [  ] Empty seat          │  │                  │
-│  └──────────────────────────┘  │  ☑ Bots          │
-│                                │  ☐ Spectators    │
+│  └──────────────────────────┘  │ Game mode        │
+│                                │ Prompts / free   │
 │                                │                  │
 │                                │ [Leave]          │
 │                                │ [End room (host)]│
@@ -758,9 +758,9 @@ Implementation: `app/layout.jsx` renders `<ThemeProvider>` → `<Bliss>` (wallpa
 - Window: `720×580px`, centered (clamped to viewport)
 - Player rows on the left; settings panel + actions on the right
 - "Kick" button shows for the host on every non-host row. In lobby, kick is hard-delete; mid-game it's soft-delete (chains preserved)
-- "Round timing" radio is wired to `PATCH /api/rooms/[code]/settings`; bots/spectators are cosmetic placeholders
+- The host changes round timing and prompt mode through `PATCH /api/rooms/[code]/settings`.
 - "End room (host)" calls `POST /api/rooms/[code]/terminate` — deletes the room and bounces every player home
-- Non-host sees the player list + the language note but no settings panel and no Start button
+- Guests see the player list and can leave. The Start button is enabled for the host once two players have joined.
 
 ### 4.3 Gameplay window (the main screen, via `GameShell`)
 

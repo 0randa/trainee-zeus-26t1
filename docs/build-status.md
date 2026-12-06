@@ -136,14 +136,9 @@ See [`ui-design.md` §2](./ui-design.md) for the full token list and source cita
 
 ---
 
-## What's not done yet
+## Migration status
 
-- **Server-side draft persistence** (currently localStorage only)
-- **Mid-game leave parity with kick** — `leave_room` still hard-deletes; mid-game it should soft-delete (mirror migration 023)
-- **Bots & spectators** — UI toggles are local-only, no backend
-- **Sound effects** — Win7 chimes, etc.
-- **`MenuBar` / `Superbar`** — components still present in `components/desktop/` but no longer imported; safe to delete
-- **Stretch goals** in `project-briefing.md` (AI judge resurrection, cross-language chains, replay, ELO)
+The Rust service implements database readiness. The game still uses the Next.js API and Supabase. Voluntary leave during play can delete submitted work and disrupt seat rotation. The [migration plan](superpowers/plans/2026-12-06-rust-backend-vite.md) records the observed failure and the checks for the planned Rust game loop.
 
 ---
 

@@ -1,4 +1,4 @@
-# Continuous integration: Next.js app at repo root, Docker image, compose file.
+# Continuous integration for the Next.js app, Rust service, and Docker setup.
 name: CI
 
 on:
@@ -15,6 +15,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  backend:
+    name: Rust service
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Rust formatting
+        run: cargo fmt --manifest-path backend/Cargo.toml --check
+      - name: Lint the service
+        run: cargo clippy --manifest-path backend/Cargo.toml --locked --all-targets -- -D warnings
+      - name: Test HTTP readiness with PostgreSQL
+        run: bash backend/tests/readiness.sh
+
   app:
     name: App (lint + build)
     runs-on: ubuntu-latest

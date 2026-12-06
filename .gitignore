@@ -17,6 +17,9 @@ yarn-error.log*
 # Test coverage (vitest)
 coverage/
 
+# Rust build output
+/backend/target/
+
 # Vercel
 .vercel
 

@@ -6,7 +6,6 @@ import Window from "@/components/window/Window";
 import GlassPanel from "@/components/glass/GlassPanel";
 import Button from "@/components/input/Button";
 import Radio from "@/components/input/Radio";
-import Checkbox from "@/components/input/Checkbox";
 import PlayerAvatar from "@/components/game/PlayerAvatar";
 import Pill from "@/components/game/Pill";
 import { CTLogoMark } from "@/components/brand/CTLogo";
@@ -95,10 +94,6 @@ export default function WaitingRoom() {
   // flows back here, so all hosts/clients see the same value.
   const timing = timingFromSeconds(room?.phase_duration_seconds);
   const promptsEnabled = room?.prompts_enabled !== false; // undefined while loading → treat as default (true)
-  // Bots and spectators are still cosmetic — the backend doesn't support
-  // either, so these stay local-only until those features land.
-  const [bots, setBots] = useState(true);
-  const [spectators, setSpectators] = useState(false);
 
   const [kickingId, setKickingId] = useState(null);
   const [savingTiming, setSavingTiming] = useState(false);
@@ -414,29 +409,6 @@ export default function WaitingRoom() {
                       />
                     ))}
                   </div>
-                </div>
-
-                <div className={styles.setting}>
-                  <div className={styles.settingLabel}>Languages</div>
-                  <p className={styles.settingNote}>
-                    Each player picks their own language during Write and Reimplement. The AI
-                    judge normalises across them.
-                  </p>
-                </div>
-
-                <div className={styles.setting}>
-                  <Checkbox
-                    checked={bots}
-                    onChange={setBots}
-                    label="Fill empty seats with bots if a player leaves"
-                  />
-                </div>
-                <div className={styles.setting}>
-                  <Checkbox
-                    checked={spectators}
-                    onChange={setSpectators}
-                    label="Allow spectators (read-only viewers)"
-                  />
                 </div>
               </GlassPanel>
             </>

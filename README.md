@@ -25,6 +25,21 @@ npm run dev
 # http://localhost:3000
 ```
 
+## Rust service
+
+The Rust service runs alongside the current Next.js app during the migration. Its first endpoint, `GET /api/ready`, returns HTTP 200 when a query succeeds and 503 when PostgreSQL is unavailable. The current game screens still use the Next.js API.
+
+From the repo root, use stable Rust and export a PostgreSQL connection URL for a development database. The service reads its configuration from the process environment. For example, with a local database named `code_telephone` accessible to your PostgreSQL user:
+
+```bash
+export DATABASE_URL="postgresql://localhost/code_telephone"
+cargo run --locked --manifest-path backend/Cargo.toml
+```
+
+The service listens on `127.0.0.1:8000` by default. Set `BIND_ADDR` to choose a different IP address and port. Check it from another terminal with `curl -i http://127.0.0.1:8000/api/ready`.
+
+Run `bash backend/tests/readiness.sh` with Docker running to verify availability, database interruption, and recovery. The test starts its own PostgreSQL container and removes it afterward.
+
 ## Database
 
 Apply migrations in numeric order in the Supabase SQL editor. Migrations
@@ -122,12 +137,6 @@ A subsequent AI-judging + Judge0 layer was built between plans 3 and 4 and then 
 
 For higher-level architecture, see `docs/project-briefing.md` and `docs/build-status.md`.
 
-## Roadmap / known gaps
+## Roadmap
 
-Real features still to build (or finish) — none of these block the current demo, but they're the obvious next moves:
-
-- **Server-side draft persistence** — drafts currently survive refresh via `lib/storage/drafts.js` (localStorage), but not cross-device. Adding a `drafts` table + endpoint would let a player continue on their phone.
-- **Bots / spectators** — the waiting-room checkboxes are still local-only; no backend exists.
-- **Mid-game leave** — `leave_room` (migration 007) hard-deletes the player; mirroring `kick_player`'s in-game soft-delete (migration 023) would prevent the chain math going wonky on a 4→3 mid-game leave. The auto-end-on-solo trigger (migration 024) dodges the worst case (everyone leaves down to 1) but the 4→3 case still has the issue.
-- **Stray MenuBar / Superbar components** — `components/desktop/*` is no longer imported anywhere; safe to delete in a cleanup pass.
-- **Reveal polish** — chain visualization is functional but could use animations, copy buttons on segments, etc.
+The next milestone is a complete multiplayer reveal that survives concurrent submissions, a player leaving, and a browser reconnecting. The migration plan records the design alternatives, the four-player departure experiment, and the tests that will establish the impact of the Rust rewrite. [Decisions and delivery order](docs/superpowers/plans/2026-12-06-rust-backend-vite.md)

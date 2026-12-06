@@ -1,4 +1,5 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
+import { joinWizard } from './wizard';
 
 /**
  * 3-context end-to-end smoke. Each context has its own cookie jar so
@@ -11,23 +12,6 @@ import { test, expect, type Browser, type Page } from '@playwright/test';
  *   - SUPABASE_SERVICE_ROLE_KEY set in .env (route handlers throw without it)
  *   - rooms, players, submissions in supabase_realtime publication (migrations 008 + 009)
  */
-
-async function joinWizard(page: Page, nickname: string, opts: { create: true } | { join: string }) {
-  await page.goto('/');
-  // Step 1: nickname
-  await page.getByPlaceholder('e.g. Jordan').fill(nickname);
-  await page.getByRole('button', { name: /Next/ }).click();
-  // Step 2: method
-  if ('create' in opts) {
-    await page.getByLabel(/Create a new room/).check();
-  } else {
-    await page.getByLabel(/Join an existing room/).check();
-    await page.getByPlaceholder(/ROOM-0000/).fill(opts.join);
-  }
-  await page.getByRole('button', { name: /Finish/ }).click();
-  // Land on /waiting-room/<CODE>
-  await page.waitForURL(/\/waiting-room\/[A-Z0-9]{6}$/, { timeout: 15_000 });
-}
 
 async function pickRoomCodeFromUrl(page: Page): Promise<string> {
   const url = page.url();
@@ -68,7 +52,7 @@ test('3-player chain reaches /reveal', async ({ browser }) => {
     await expect(p.getByText('Bob')).toBeVisible();
     await expect(p.getByText('Carol')).toBeVisible();
   }
-  await alice.getByRole('button', { name: /Start Game/ }).click();
+  await alice.getByRole('button', { name: /Start game/i }).click();
 
   // 4. All three navigate to /editor/<CODE>.
   await Promise.all([

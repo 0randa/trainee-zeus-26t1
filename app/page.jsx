@@ -23,7 +23,7 @@ function routeForPhase(phase, code) {
 
 /* Two-step home wizard with the hybrid design language:
    Step 1 — nickname
-   Step 2 — choice cards (Create / Join / Quick play)
+   Step 2 — choice cards (Create / Join)
    Modal — opened when the user picks Join, collects the room code.
 
    API calls (POST /api/rooms, POST /api/rooms/[code]/join) are preserved. */
@@ -194,7 +194,7 @@ export default function Home() {
               </Button>
             </div>
             <p className={styles.foot}>
-              By continuing you join a public lobby. No account required.
+              No account required.
             </p>
           </>
         ) : (
@@ -235,23 +235,6 @@ export default function Home() {
                 <span className={styles.choiceText}>
                   <span className={styles.choiceTitle}>Join with code</span>
                   <span className={styles.choiceSub}>Enter a friend&apos;s room code</span>
-                </span>
-              </button>
-
-              <button
-                type="button"
-                className={styles.choice}
-                disabled
-                title="Coming soon"
-              >
-                <span className={styles.choiceIcon} style={{ background: "linear-gradient(135deg,#ffd16e,#e8a030)" }}>
-                  <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-                    <path d="M11 2L4 12h5l-1 6 7-10h-5z" fill="#fff" />
-                  </svg>
-                </span>
-                <span className={styles.choiceText}>
-                  <span className={styles.choiceTitle}>Quick play</span>
-                  <span className={styles.choiceSub}>Match with anyone, anywhere</span>
                 </span>
               </button>
             </div>
