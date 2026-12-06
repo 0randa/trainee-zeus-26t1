@@ -34,12 +34,12 @@ An earlier draft of this brief proposed a split FastAPI/Redis/Anthropic-Claude s
 
 The whole product runs inside a recreation of the Windows 7 desktop. This is the central design decision and everything else hangs off it.
 
-The brief is to do Aero faithfully — not as a joke, not as winking nostalgia, but as a serious recreation that holds up to scrutiny from someone who actually used Windows 7. Every screen is a window with proper chrome. The Superbar is always present at the bottom. Glass surfaces have the right gradient bands and diagonal sheen. Buttons have the metallic mid-ledge that Win7 buttons had.
+The brief is to do Aero faithfully — not as a joke, not as winking nostalgia, but as a serious recreation that holds up to scrutiny from someone who actually used Windows 7. Every screen is a window with proper chrome. Glass surfaces have the right gradient bands and diagonal sheen. Buttons have the metallic mid-ledge that Win7 buttons had.
 
 This direction does a few useful things at once:
 
-- It gives the product a strong identity that nothing else on the web is doing right now.
-- It makes the multiplayer state legible — every player's progress is a window taskbar item, and the desktop is the shared space.
+- It gives the product a distinct visual identity.
+- It makes the multiplayer state legible. During turns, the player rail shows who has submitted.
 - It maps naturally to the game's structure: each phase is a distinct window state, and transitions feel like opening and closing apps rather than navigating routes.
 
 The detailed visual system — colour tokens, gradient stops extracted from the Aero source SVGs, per-component specs, and screen layouts — lives in [`ui-design.md`](./ui-design.md).
