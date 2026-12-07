@@ -38,7 +38,9 @@ cargo run --locked --manifest-path backend/Cargo.toml
 
 The service listens on `127.0.0.1:8000` by default. Set `BIND_ADDR` to choose a different IP address and port. Check it from another terminal with `curl -i http://127.0.0.1:8000/api/ready`.
 
-Run `bash backend/tests/readiness.sh` with Docker running to verify availability, database interruption, and recovery. The test starts its own PostgreSQL container and removes it afterward.
+On startup, the service applies the SQLx migrations embedded from [`backend/migrations/`](backend/migrations/) before opening its HTTP listener. Point `DATABASE_URL` at a fresh PostgreSQL database or one already initialized by this service. The Supabase database still uses `sql/` and has a separate upgrade path in the migration plan.
+
+Run `bash backend/tests/readiness.sh` with Docker running to check first startup, restart, and database interruption and recovery. Run `bash backend/tests/schema.sh` to check the SQL files directly. Both tests use disposable PostgreSQL 17 containers.
 
 ## Database
 

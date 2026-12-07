@@ -38,6 +38,21 @@ Rust gives the API and room streams one long-lived process. TypeScript could hos
 
 Public matchmaking, bots, spectators, AI scoring, code execution, rankings, additional languages, animated replays and cross-device drafts are outside this roadmap. Keep the original-versus-reconstruction reveal and local draft recovery.
 
+## Fresh schema decisions
+
+[`backend/migrations/0001_fresh_schema.sql`](../../../backend/migrations/0001_fresh_schema.sql) creates the tables and 20 prompts left in effect by `sql/001`–`025` on an empty PostgreSQL 17 database. The service embeds the migrations and runs them before serving HTTP so requests cannot reach a partially initialized database. Running migrations as a separate deploy step would let the service start with fewer database privileges. Startup currently needs schema-change privileges and waits for migration completion. Revisit the separate step if production needs a restricted runtime role. SQLx records each applied version and checksum, so append new migration files after application.
+
+It deliberately differs from a migration-025 database. Each difference must be applied or tolerated when upgrading that database:
+
+- **Retired objects.** The schema omits the procedures, the `players_auto_end` trigger, row-level security, the Realtime publication and replica identity. Rust owns those rules and live updates. The dead columns `rooms.game_mode`, `rooms.phase_ends_at`, `players.role` and `players.user_id` are also omitted. The redundant `submissions (room_id, round_num)` index is covered by the unique index.
+- **Tightened constraints.** `players.room_id` is `NOT NULL`. Range checks require `round_num`, `chain_index`, `seat_index` and `current_round` to be non-negative. `round_count` must be at least 1, and `phase_duration_seconds` must be from 30 to 600 seconds. The 025 procedures already keep their data within these ranges.
+- **Author foreign key.** `submissions.author_id` uses `NO ACTION` instead of `ON DELETE CASCADE`, with an index on that column. *Player problem:* deleting a departed player silently erased their turns from the reveal. *Alternative:* `ON DELETE SET NULL` keeps the turn but loses who wrote it. *Cost:* Rust must soft-remove seated players and clear submissions before deleting players at reset; deleting a room still cascades. *Would change it:* a requirement to erase a player mid-game, such as a privacy request, would favour `SET NULL`.
+- **Prompts copied verbatim.** The prompt set matches `sql/001` and `sql/016`. No migration deactivated a prompt; `sql/010_no_prompt_seeding.sql` only stopped seeding until `sql/016` restored it. Two prompts don't ask for a Python function: "Add two numbers in MIPSY." and the distributed rate-limiter design. Changing the set is a content decision for a separate slice.
+
+**Fixture result (Docker, `postgres:17-alpine`).** With no migration file, the schema test failed at its first assertion. With the migration, it passed. Mutating the author key to `CASCADE`, or one prompt's punctuation, made the corresponding check fail.
+
+**Startup fixture (Docker, `postgres:17-alpine`).** The Rust service started against an empty database and passed the schema checks. After restarting against the same database, all 20 prompt IDs and the single successful migration record matched. Readiness returned 503 while PostgreSQL was paused and recovered to 200 after it resumed.
+
 ## Compatibility requirements
 
 - Preserve all 12 [HTTP handlers](../../../app/api/) at their existing methods and URLs. Capture client-visible JSON, HTTP statuses, and cookie behaviour before removing the TypeScript implementation. Every protected route must bind the URL room to the signed session. Only joined, active players may read room state or receive live updates.

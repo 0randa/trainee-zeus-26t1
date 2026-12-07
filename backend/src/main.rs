@@ -30,10 +30,11 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .parse()
         .map_err(|_| "BIND_ADDR must be an IP address and port")?;
 
-    // The HTTP server can report 503 while PostgreSQL starts or restarts.
     let pool = PgPoolOptions::new()
         .connect_lazy(&database_url)
         .map_err(|_| "DATABASE_URL must be a valid PostgreSQL connection URL")?;
+    sqlx::migrate!().run(&pool).await?;
+
     let app = Router::new()
         .route("/api/ready", get(readiness))
         .with_state(pool);

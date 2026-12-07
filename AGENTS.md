@@ -45,7 +45,8 @@ Run these commands from the repository root. Use the Node version supported by t
 | Run the multiplayer smoke test against a configured development database | `npm run test:e2e` |
 | Start the Rust service with an exported `DATABASE_URL` | `cargo run --locked --manifest-path backend/Cargo.toml` |
 | Check Rust formatting and lint | `cargo fmt --manifest-path backend/Cargo.toml --check` then `cargo clippy --manifest-path backend/Cargo.toml --locked --all-targets -- -D warnings` |
-| Test Rust readiness and database recovery with Docker | `bash backend/tests/readiness.sh` |
+| Test Rust migration startup, restart, and database recovery with Docker | `bash backend/tests/readiness.sh` |
+| Check the Rust fresh schema and prompt seeds with Docker | `bash backend/tests/schema.sh` |
 
 The [approved migration plan](docs/superpowers/plans/2026-12-06-rust-backend-vite.md) moves the API, game rules, and live updates to Rust and retains PostgreSQL. Verify the existing screens against Rust before switching the frontend to Vite. Update this command table as the toolchains land.
 
